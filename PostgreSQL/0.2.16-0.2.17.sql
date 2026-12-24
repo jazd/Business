@@ -737,6 +737,28 @@ CREATE TABLE IndividualContent (
 );
 CREATE INDEX individualContent_individual_stop ON IndividualContent (individual, stop);
 
+
+ALTER TABLE BookName ADD COLUMN individual bigint;
+ALTER TABLE PartDescription ADD COLUMN individual bigint;
+ALTER TABLE PartPath ADD COLUMN individual bigint;
+ALTER TABLE CampaignRun ADD COLUMN individual bigint;
+CREATE TABLE IndividualFormat (
+  individual bigint,
+  format integer NOT NULL,
+  stop timestamp,
+  created timestamp NOT NULL DEFAULT NOW(),
+  CONSTRAINT individualformat_format FOREIGN KEY (format) REFERENCES Format(id) DEFERRABLE
+);
+CREATE INDEX individualFormat_individual_stop ON IndividualFormat (individual, stop);
+CREATE TABLE IndividualCampaign (
+  individual bigint,
+  campaign integer NOT NULL,
+  stop timestamp,
+  created timestamp NOT NULL DEFAULT NOW(),
+  CONSTRAINT individualcampaign_campaign FOREIGN KEY (campaign) REFERENCES Campaign(id) DEFERRABLE
+);
+CREATE INDEX individualCampaign_individual_stop ON IndividualCampaign (individual, stop);
+
 -- SELECT SetSchemaVersion('Business', '0', '2', '17');
 
 COMMIT;

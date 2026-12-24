@@ -692,6 +692,9 @@
 <fields>
  <field name="part" data_type="integer" size="" is_nullable="1" order="1" />
  <field name="description" data_type="integer" size="" is_nullable="1" order="2" />
+ <field name="individual" data_type="bigint" size="20" is_nullable="1" order="4">
+  <comments>Individual.id of the shop that uses this description. Null when the description is shared.</comments>
+ </field>
  <field name="stop" data_type="timestamp" size="0" is_nullable="1" order="3">
   <comments>No longer associate this record with part.  Used instead of DELETE.</comments>
  </field>
@@ -700,6 +703,7 @@
 <constraints>
   <constraint name="" type="FOREIGN KEY" fields="part" reference_table="Part" reference_fields="id" on_delete="" on_update="" match_type="" expression="" options="" deferrable="1" />
  <comments invalid=""><constraint name="invalid1" type="FOREIGN KEY" fields="description" reference_table="Paragraph" reference_fields="id" deferrable="1" /></comments>
+ <comments invalid=""><constraint name="invalid2" type="FOREIGN KEY" fields="individual" reference_table="Individual" reference_fields="id" deferrable="1" /></comments>
 </constraints>
 </table>
 
@@ -712,6 +716,9 @@
  <field name="track" data_type="varchar" size="30" is_nullable="1" order="5">
   <comments>Added to end of path in the Get section for tracking links to same path</comments>
  </field>
+ <field name="individual" data_type="bigint" size="20" is_nullable="1" order="7">
+  <comments>Individual.id of the shop that uses this path. Null when the path is shared.</comments>
+ </field>
  <field name="stop" data_type="timestamp" size="0" is_nullable="1" order="6">
   <comments>No longer associate this record with part.  Used instead of DELETE.</comments>
  </field>
@@ -721,6 +728,7 @@
  <constraint name="" type="FOREIGN KEY" fields="part" reference_table="Part" reference_fields="id" on_delete="" on_update="" match_type="" expression="" options="" deferrable="1" />
  <constraint name="" type="FOREIGN KEY" fields="path" reference_table="Path" reference_fields="id" deferrable="1" />
  <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="type" reference_table="Word" reference_fields="id" deferrable="1" /></comments>
+ <comments invalid=""><constraint name="invalid1" type="FOREIGN KEY" fields="individual" reference_table="Individual" reference_fields="id" deferrable="1" /></comments>
 </constraints>
 <indices>
  <index name="partpath_part_type" type="NORMAL" fields="part,type" />
@@ -789,6 +797,25 @@
 </fields>
 <constraints>
  <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="name" reference_table="Sentence" reference_fields="id" deferrable="1" /></comments>
+</constraints>
+</table>
+
+<table name="IndividualFormat" order="212">
+<comments>Links one individual to one format. No open row means the format is not assigned to one shop.</comments>
+<fields>
+ <field name="individual" data_type="bigint" size="20" is_nullable="1" order="1" />
+ <field name="format" data_type="integer" size="" is_nullable="0" order="2" />
+ <field name="stop" data_type="timestamp" size="0" is_nullable="1" order="10">
+  <comments>No longer associate this format with this individual. Used instead of DELETE.</comments>
+ </field>
+ <field name="created" data_type="timestamp" size="0" is_nullable="0" default_value="NOW()" order="99" />
+</fields>
+<indices>
+ <index name="individualFormat_individual_stop" type="NORMAL" fields="individual,stop" />
+</indices>
+<constraints>
+ <constraint name="individualformat_format" type="FOREIGN KEY" fields="format" reference_table="Format" reference_fields="id" deferrable="1" />
+ <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="individual" reference_table="Individual" reference_fields="id" deferrable="1" /></comments>
 </constraints>
 </table>
 
@@ -967,7 +994,10 @@
 <fields>
  <field name="id" data_type="integer" size="" is_nullable="0" is_auto_increment="1" is_primary_key="1" is_foreign_key="0" order="1" />
  <field name="campaign" data_type="integer" size="" is_nullable="0" order="2" />
- <field name="started" data_type="timestamp" size="0" is_nullable="0" default_value="NOW()" order="3" />
+ <field name="individual" data_type="bigint" size="20" is_nullable="1" order="3">
+  <comments>Individual.id of the shop that started this run. Null when no shop is assigned. CampaignEvent.individual remains the recipient.</comments>
+ </field>
+ <field name="started" data_type="timestamp" size="0" is_nullable="0" default_value="NOW()" order="4" />
  <field name="stop" data_type="timestamp" size="0" is_nullable="1" order="10">
   <comments>This start has ended. Used instead of DELETE.</comments>
  </field>
@@ -978,6 +1008,26 @@
 </indices>
 <constraints>
  <constraint name="campaignrun_campaign" type="FOREIGN KEY" fields="campaign" reference_table="Campaign" reference_fields="id" deferrable="1" />
+ <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="individual" reference_table="Individual" reference_fields="id" deferrable="1" /></comments>
+</constraints>
+</table>
+
+<table name="IndividualCampaign" order="219">
+<comments>Links one individual to one shared campaign. No open row means the campaign is not assigned to one shop.</comments>
+<fields>
+ <field name="individual" data_type="bigint" size="20" is_nullable="1" order="1" />
+ <field name="campaign" data_type="integer" size="" is_nullable="0" order="2" />
+ <field name="stop" data_type="timestamp" size="0" is_nullable="1" order="10">
+  <comments>No longer associate this campaign with this individual. Used instead of DELETE.</comments>
+ </field>
+ <field name="created" data_type="timestamp" size="0" is_nullable="0" default_value="NOW()" order="99" />
+</fields>
+<indices>
+ <index name="individualCampaign_individual_stop" type="NORMAL" fields="individual,stop" />
+</indices>
+<constraints>
+ <constraint name="individualcampaign_campaign" type="FOREIGN KEY" fields="campaign" reference_table="Campaign" reference_fields="id" deferrable="1" />
+ <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="individual" reference_table="Individual" reference_fields="id" deferrable="1" /></comments>
 </constraints>
 </table>
 
@@ -1749,11 +1799,15 @@ Tables below are unfinished and are mostly place holders or note taking.  These 
  <field name="book" data_type="integer" size="" is_nullable="0" is_auto_increment="1" is_primary_key="1" is_foreign_key="1" order="1" />
  <field name="name" data_type="integer" size="" is_nullable="0" order="2" />
  <field name="journal" data_type="integer" size="" is_nullable="0" order="1" />
+ <field name="individual" data_type="bigint" size="20" is_nullable="1" order="3">
+  <comments>Individual.id of the shop that uses this book. Null when the book is shared.</comments>
+ </field>
 </fields>
 <indices>
 </indices>
 <constraints>
  <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="name" reference_table="Sentence" reference_fields="id" deferrable="1" /></comments>
+ <comments invalid=""><constraint name="invalid1" type="FOREIGN KEY" fields="individual" reference_table="Individual" reference_fields="id" deferrable="1" /></comments>
  <constraint name="bookname_journal" type="FOREIGN KEY" fields="journal" reference_table="JournalName" reference_fields="journal" deferrable="1" />
 </constraints>
 </table>

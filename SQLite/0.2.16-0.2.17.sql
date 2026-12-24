@@ -155,3 +155,24 @@ CREATE TABLE IndividualContent (
   FOREIGN KEY (content) REFERENCES Content(id)
 );
 CREATE INDEX individualContent_individual_stop ON IndividualContent (individual, stop);
+
+ALTER TABLE BookName ADD COLUMN individual bigint(20);
+ALTER TABLE PartDescription ADD COLUMN individual bigint(20);
+ALTER TABLE PartPath ADD COLUMN individual bigint(20);
+ALTER TABLE CampaignRun ADD COLUMN individual bigint(20);
+CREATE TABLE IndividualFormat (
+  individual bigint(20),
+  format integer NOT NULL,
+  stop timestamp,
+  created timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (format) REFERENCES Format(id)
+);
+CREATE INDEX individualFormat_individual_stop ON IndividualFormat (individual, stop);
+CREATE TABLE IndividualCampaign (
+  individual bigint(20),
+  campaign integer NOT NULL,
+  stop timestamp,
+  created timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (campaign) REFERENCES Campaign(id)
+);
+CREATE INDEX individualCampaign_individual_stop ON IndividualCampaign (individual, stop);
