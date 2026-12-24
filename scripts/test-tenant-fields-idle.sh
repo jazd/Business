@@ -95,4 +95,54 @@ if has_table IndividualContent; then
   [[ "$n" == "0" ]] || fail "IndividualContent has $n rows"
 fi
 
+BOOK="$ROOT/Bash/sqlite/GetBook"
+pay=$(sqlite3 "$DB" "SELECT s.value FROM JournalName j JOIN Sentence s ON s.id = j.name AND s.culture = 1033 WHERE j.journal = 6;")
+book=$("$BOOK" "Idle Book" "$pay" Cash Supply)
+book_again=$("$BOOK" "Idle Book" "$pay" Cash Supply)
+[[ -n "$book" && "$book" == "$book_again" ]] || fail "GetBook returned $book then $book_again"
+if has_column BookName individual; then
+  bind=$(sqlite3 "$DB" "SELECT individual FROM BookName WHERE book = $book;")
+  [[ -z "$bind" ]] || fail "BookName.individual is '$bind'"
+fi
+
+list_id=$("$ROOT/Bash/sqlite/GetWord" "IdleList")
+camp_name=$("$SENTENCE" "Idle Campaign")
+sqlite3 "$DB" "INSERT INTO Campaign (name, listName) VALUES ($camp_name, $list_id);"
+camp=$(sqlite3 "$DB" "SELECT id FROM Campaign WHERE name = $camp_name ORDER BY id DESC LIMIT 1;")
+"$ROOT/Bash/sqlite/StartCampaign" "$camp" >/dev/null
+"$ROOT/Bash/sqlite/StartCampaign" "$camp" >/dev/null
+runs=$(sqlite3 "$DB" "SELECT COUNT(*) FROM CampaignRun WHERE campaign = $camp AND stop IS NULL;")
+[[ "$runs" == "1" ]] || fail "open campaign runs are $runs"
+if has_column CampaignRun individual; then
+  rind=$(sqlite3 "$DB" "SELECT individual FROM CampaignRun WHERE campaign = $camp AND stop IS NULL;")
+  [[ -z "$rind" ]] || fail "CampaignRun.individual is '$rind'"
+fi
+if has_table IndividualCampaign; then
+  n=$(sqlite3 "$DB" "SELECT COUNT(*) FROM IndividualCampaign;")
+  [[ "$n" == "0" ]] || fail "IndividualCampaign has $n rows"
+fi
+
+desc=$("$SENTENCE" "Idle description")
+sqlite3 "$DB" "INSERT INTO PartDescription (part, description) VALUES ($child, $desc);"
+if has_column PartDescription individual; then
+  dind=$(sqlite3 "$DB" "SELECT individual FROM PartDescription WHERE part = $child AND description = $desc;")
+  [[ -z "$dind" ]] || fail "PartDescription.individual is '$dind'"
+fi
+sqlite3 "$DB" "INSERT INTO Path (protocol, secure, value) VALUES ('http', 0, '/idle');"
+path_id=$(sqlite3 "$DB" "SELECT id FROM Path WHERE value = '/idle' ORDER BY id DESC LIMIT 1;")
+type_id=$("$ROOT/Bash/sqlite/GetWord" "datasheet")
+sqlite3 "$DB" "INSERT INTO PartPath (part, type, path) VALUES ($child, $type_id, $path_id);"
+if has_column PartPath individual; then
+  pind=$(sqlite3 "$DB" "SELECT individual FROM PartPath WHERE part = $child AND path = $path_id;")
+  [[ -z "$pind" ]] || fail "PartPath.individual is '$pind'"
+fi
+
+fmt=$("$ROOT/Bash/sqlite/SetFormat" "Idle format")
+fmt_again=$("$ROOT/Bash/sqlite/SetFormat" "Idle format")
+[[ -n "$fmt" && "$fmt" == "$fmt_again" ]] || fail "SetFormat returned $fmt then $fmt_again"
+if has_table IndividualFormat; then
+  n=$(sqlite3 "$DB" "SELECT COUNT(*) FROM IndividualFormat;")
+  [[ "$n" == "0" ]] || fail "IndividualFormat has $n rows"
+fi
+
 echo "tenant fields idle ($SRC)"
