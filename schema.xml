@@ -672,6 +672,9 @@
  <field name="part" data_type="integer" size="" is_nullable="1" order="2" />
  <field name="designator" data_type="integer" size="" is_nullable="1" order="3" />
  <field name="quantity" data_type="integer" size="" is_nullable="1" order="4" />
+ <field name="individual" data_type="bigint" size="20" is_nullable="1" order="6">
+  <comments>Individual.id of the shop that uses this BOM line. Null when no shop is assigned.</comments>
+ </field>
  <field name="stop" data_type="timestamp" size="0" is_nullable="1" order="5">
   <comments>No longer associate this record with the assembly BOM. Used instead of DELETE.</comments>
  </field>
@@ -681,6 +684,7 @@
  <constraint name="assemblypart_assembly" type="FOREIGN KEY" fields="assembly" reference_table="Part" reference_fields="id" deferrable="1" />
  <constraint name="assemblypart_part" type="FOREIGN KEY" fields="part" reference_table="Part" reference_fields="id" deferrable="1" />
  <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="designator" reference_table="Word" reference_fields="id" deferrable="1" /></comments>
+ <comments invalid=""><constraint name="invalid1" type="FOREIGN KEY" fields="individual" reference_table="Individual" reference_fields="id" deferrable="1" /></comments>
 </constraints>
 </table>
 
@@ -750,10 +754,14 @@
 <fields>
  <field name="id" data_type="integer" size="" is_nullable="0" is_auto_increment="1" is_primary_key="1" is_foreign_key="0" order="1" />
  <field name="name" data_type="integer" size="" is_nullable="1" order="2" />
+ <field name="owner" data_type="bigint" size="20" is_nullable="1" order="3">
+  <comments>Individual.id of the shop that owns this site. Null when no shop is assigned.</comments>
+ </field>
  <field name="created" data_type="timestamp" size="0" is_nullable="0" default_value="NOW()" order="99" />
 </fields>
 <constraints>
  <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="name" reference_table="Sentence" reference_fields="id" deferrable="1" /></comments>
+ <comments invalid=""><constraint name="invalid1" type="FOREIGN KEY" fields="owner" reference_table="Individual" reference_fields="id" deferrable="1" /></comments>
 </constraints>
 </table>
 
@@ -912,6 +920,25 @@
 <constraints>
  <constraint name="contentlist_content" type="FOREIGN KEY" fields="content" reference_table="Content" reference_fields="id" deferrable="1" />
  <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="listName" reference_table="Word" reference_fields="id" deferrable="1" /></comments>
+</constraints>
+</table>
+
+<table name="IndividualContent" order="218">
+<comments>Links one individual to one content body. No open row means the content is not assigned to one shop.</comments>
+<fields>
+ <field name="individual" data_type="bigint" size="20" is_nullable="1" order="1" />
+ <field name="content" data_type="integer" size="" is_nullable="0" order="2" />
+ <field name="stop" data_type="timestamp" size="0" is_nullable="1" order="10">
+  <comments>No longer associate this content with this individual. Used instead of DELETE.</comments>
+ </field>
+ <field name="created" data_type="timestamp" size="0" is_nullable="0" default_value="NOW()" order="99" />
+</fields>
+<indices>
+ <index name="individualContent_individual_stop" type="NORMAL" fields="individual,stop" />
+</indices>
+<constraints>
+ <constraint name="individualcontent_content" type="FOREIGN KEY" fields="content" reference_table="Content" reference_fields="id" deferrable="1" />
+ <comments invalid=""><constraint name="invalid0" type="FOREIGN KEY" fields="individual" reference_table="Individual" reference_fields="id" deferrable="1" /></comments>
 </constraints>
 </table>
 

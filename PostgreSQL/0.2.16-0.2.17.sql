@@ -725,6 +725,18 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Nullable shop links. Null, and an empty IndividualContent, leave current behavior unchanged.
+ALTER TABLE Site ADD COLUMN owner bigint;
+ALTER TABLE AssemblyPart ADD COLUMN individual bigint;
+CREATE TABLE IndividualContent (
+  individual bigint,
+  content integer NOT NULL,
+  stop timestamp,
+  created timestamp NOT NULL DEFAULT NOW(),
+  CONSTRAINT individualcontent_content FOREIGN KEY (content) REFERENCES Content(id) DEFERRABLE
+);
+CREATE INDEX individualContent_individual_stop ON IndividualContent (individual, stop);
+
 -- SELECT SetSchemaVersion('Business', '0', '2', '17');
 
 COMMIT;

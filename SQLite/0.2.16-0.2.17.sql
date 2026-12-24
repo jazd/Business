@@ -143,3 +143,15 @@ LEFT JOIN People AS StopPeople ON StopPeople.individual = StopIndividualVertex.i
 LEFT JOIN Entities AS StopEntities ON StopEntities.individual = StopIndividualVertex.individual
 LEFT JOIN Word AS StopType ON StopType.id = StopIndividualVertex.type
  AND StopType.culture IS NULL;
+
+-- Nullable shop links. Null, and an empty IndividualContent, leave current behavior unchanged.
+ALTER TABLE Site ADD COLUMN owner bigint(20);
+ALTER TABLE AssemblyPart ADD COLUMN individual bigint(20);
+CREATE TABLE IndividualContent (
+  individual bigint(20),
+  content integer NOT NULL,
+  stop timestamp,
+  created timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (content) REFERENCES Content(id)
+);
+CREATE INDEX individualContent_individual_stop ON IndividualContent (individual, stop);
