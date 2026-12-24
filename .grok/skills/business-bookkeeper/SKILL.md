@@ -361,6 +361,7 @@ Rebuild commerce GIF: `python3 scripts/build_invoice_commerce_demo_gif.py`
 - **Application / firmware on a device:** Application Release examples (advanced).
 - **Org chart / family graph:** DAG Edges (advanced; usually not micro-retail).
 - **Identity / certs for devices:** EST Put\* (PublicKey, CSR, Certificate)-only if user is in that product lane.
+- **More than one shop in this database:** `docs/multi-tenant.md`. `Individual.id` is the shop. A null shop column is a shared row. The helpers do not set the shop. Filter your own queries.
 
 ## Snapshots and rollback (SQLite sessions)
 
